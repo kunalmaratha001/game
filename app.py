@@ -2,40 +2,35 @@ import streamlit as st
 import streamlit.components.v1 as components
 
 st.set_page_config(
-    page_title="AI Lamborghini Racing LIVE",
+    page_title="Lamborghini Racing LIVE",
     page_icon="🏎️",
-    layout="wide",
+    layout="centered",
     initial_sidebar_state="collapsed",
 )
 
 st.markdown("""
 <style>
-    .stApp { background: #080d18; color: #fff; }
-    header, footer, #MainMenu { visibility: hidden; }
-    .block-container { max-width: 1250px; padding-top: 1rem; padding-bottom: 1rem; }
-    div[data-testid="stSlider"] label, div[data-testid="stSelectbox"] label { color: white; }
+html, body, [data-testid="stAppViewContainer"] { background:#080d18 !important; }
+header, footer, #MainMenu { visibility:hidden; }
+.block-container {
+    max-width:620px !important;
+    width:100% !important;
+    padding:0.15rem 0.2rem 0.25rem !important;
+}
+[data-testid="stVerticalBlock"] { gap:0.35rem !important; }
 </style>
 """, unsafe_allow_html=True)
 
 st.markdown("""
-<div style="text-align:center">
-  <h1 style="color:#ffe000;margin-bottom:0">🏎️ AI LAMBORGHINI HIGHWAY</h1>
-  <p style="color:#9aa7b8;margin-top:4px">AUTONOMOUS DRIVER • ENDLESS 3D RACE • LIVE STREAM EDITION</p>
+<div style="text-align:center;color:#ffe000;font-weight:900;font-size:18px;padding:2px 0">
+  🏎️ LAMBORGHINI RACING
 </div>
 """, unsafe_allow_html=True)
 
-c1, c2, c3 = st.columns(3)
-with c1:
-    game_speed = st.slider("Race speed", 1, 10, 5)
-with c2:
-    difficulty = st.selectbox("AI difficulty", ["Easy", "Medium", "Hard"], index=1)
-with c3:
-    st.markdown("### 🟢 AI DRIVER ENABLED")
+game_speed = 5
+difficulty_factor = 1.0
 
-difficulty_factor = {"Easy": 0.82, "Medium": 1.0, "Hard": 1.22}[difficulty]
-
-
-# AI gaming-girl streamer panel (illustrative avatar, not a live human/video feed).
+# Gaming girl portrait panel.
 import base64
 from pathlib import Path
 
@@ -50,11 +45,11 @@ girl_panel = f"""
   * {{ box-sizing:border-box; }}
   body {{ margin:0; background:#090d18; font-family:Arial,sans-serif; }}
   .stage {{
-    width:100%; height:310px; overflow:hidden; position:relative;
+    width:100%; height:132px; overflow:hidden; position:relative;
     border:2px solid #d9c600; border-radius:13px; background:#171022;
   }}
   .portrait {{
-    width:100%; height:100%; object-fit:cover; object-position:center 36%;
+    width:100%; height:100%; object-fit:cover; object-position:center 34%;
     animation: gentle 7s ease-in-out infinite alternate;
     filter:saturate(1.05);
   }}
@@ -73,59 +68,72 @@ girl_panel = f"""
     padding:8px 13px; color:#111; background:#ffe000; font-weight:bold; cursor:pointer;
   }}
   @media(max-width:600px) {{
-    .stage {{ height:260px; }}
+    .stage {{ height:124px; }}
     .bubble {{ font-size:11px; max-width:58%; }}
   }}
 </style>
 </head>
 <body>
   <div class="stage">
-    <img class="portrait" src="data:image/png;base64,{girl_b64}" alt="AI gaming girl avatar">
-    <div class="tag">● AI GAMING GIRL</div>
+    <img class="portrait" src="data:image/png;base64,{girl_b64}" alt="Gaming girl">
+    <div class="tag">● GAMING GIRL</div>
     <button class="voice" id="voiceBtn">🔊 Voice: OFF</button>
     <div class="bubble" id="bubble">“Chalo race shuru karte hain!”</div>
   </div>
 <script>
 const lines = [
-  "Chalo race shuru karte hain!",
-  "Wah! AI ne traffic ko dodge kar diya!",
-  "Lamborghini ki speed badh rahi hai!",
-  "Kya zabardast overtake tha!",
-  "Agli race mein naya high score banayenge!"
+  "Hello dosto, race mein aapka swagat hai!",
+  "Arey wah, kitni smooth driving hai!",
+  "Chalo dekhte hain aaj ka high score kitna jaata hai.",
+  "Oho, saamne traffic hai, bach ke nikalna hoga!",
+  "Yellow Lamborghini aaj kamaal lag rahi hai!",
+  "Aap log chat mein batao, next car ka colour kya ho?",
+  "Nice, ek aur gaadi safely cross ho gayi!",
+  "Thoda relax, race abhi jaari hai!",
+  "Thank you dosto, live dekhne ke liye!",
+  "Chalo, agla target high score todna hai!"
 ];
-let voiceOn = false, timer = null, idx = 0;
+let voiceOn = false, timer = null, bag = [], lastLine = "";
 const btn = document.getElementById("voiceBtn");
 const bubble = document.getElementById("bubble");
+function nextLine() {{
+  if (!bag.length) {{
+    bag = [...lines].sort(() => Math.random() - 0.5);
+    if (bag[bag.length - 1] === lastLine) bag.unshift(bag.pop());
+  }}
+  lastLine = bag.pop();
+  return lastLine;
+}}
 function sayLine() {{
-  const line = lines[idx % lines.length]; idx++;
+  const line = nextLine();
   bubble.textContent = "“" + line + "”";
   if (voiceOn && window.speechSynthesis) {{
-    window.speechSynthesis.cancel();
     const utter = new SpeechSynthesisUtterance(line);
-    utter.lang = "hi-IN"; utter.rate = 1.0; utter.pitch = 1.12;
+    utter.lang = "hi-IN";
+    utter.rate = 0.91;
+    utter.pitch = 1.28;
+    const voices = window.speechSynthesis.getVoices();
+    const hindiVoices = voices.filter(v => /^hi(-|_)?IN$/i.test(v.lang) || /hindi/i.test(v.name));
+    const preferred = hindiVoices.find(v => /female|woman/i.test(v.name)) || hindiVoices[0];
+    if (preferred) utter.voice = preferred;
     window.speechSynthesis.speak(utter);
   }}
+  if (voiceOn) timer = setTimeout(sayLine, 19000 + Math.random() * 9000);
 }}
 btn.addEventListener("click", () => {{
   voiceOn = !voiceOn;
   btn.textContent = voiceOn ? "🔊 Voice: ON" : "🔇 Voice: OFF";
-  if (voiceOn) {{ sayLine(); timer = setInterval(sayLine, 9000); }}
+  if (voiceOn) sayLine();
   else {{
-    clearInterval(timer);
+    clearTimeout(timer);
     if (window.speechSynthesis) window.speechSynthesis.cancel();
   }}
 }});
-setInterval(() => {{
-  if (!voiceOn) {{
-    bubble.textContent = "“" + lines[idx % lines.length] + "”";
-    idx++;
-  }}
-}}, 7000);
 </script>
 </body>
 </html>
 """
-components.html(girl_panel, height=325, scrolling=False)
+components.html(girl_panel, height=145, scrolling=False)
 
 html = r"""
 <!doctype html>
@@ -136,8 +144,8 @@ html = r"""
 <style>
 * { box-sizing: border-box; }
 html, body { margin:0; padding:0; background:#080d18; overflow:hidden; font-family:Arial,sans-serif; }
-#game-wrap { position:relative; width:100%; max-width:1150px; margin:auto; border:2px solid #e5d000; border-radius:14px; overflow:hidden; background:#111; }
-canvas { display:block; width:100%; height:auto; }
+#game-wrap { position:relative; width:100%; max-width:480px; height: min(66vh, 680px); min-height:440px; margin:auto; border:2px solid #e5d000; border-radius:14px; overflow:hidden; background:#111; }
+canvas { display:block; width:100%; height:100%; }
 #hud { position:absolute; inset:14px 14px auto 14px; display:flex; justify-content:space-between; gap:8px; pointer-events:none; }
 .panel { color:white; background:rgba(4,10,20,.78); border:1px solid rgba(255,230,0,.5); border-radius:10px; padding:10px 14px; min-width:130px; backdrop-filter:blur(5px); }
 .big { font-size:24px; font-weight:800; color:#ffe000; }
@@ -150,10 +158,10 @@ canvas { display:block; width:100%; height:auto; }
 <body>
 <div id="game-wrap">
   <div id="hud">
-    <div class="panel"><div class="small">AI LAMBORGHINI</div><div class="big" id="score">000000</div><div class="small">DISTANCE / SCORE</div></div>
+    <div class="panel"><div class="small">LAMBORGHINI</div><div class="big" id="score">000000</div><div class="small">DISTANCE / SCORE</div></div>
     <div class="panel" style="text-align:right"><div class="small">BEST SCORE</div><div class="big" id="best">000000</div><div class="small" id="crashes">CRASHES: 0</div></div>
   </div>
-  <div id="status">● AUTONOMOUS AI ACTIVE — DRIVERLESS RACE</div>
+  <div id="status">● AUTOMATIC RACE IN PROGRESS</div>
   <div id="message">RESTARTING RACE...</div>
 </div>
 
@@ -165,13 +173,13 @@ const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x87b9d7);
 scene.fog = new THREE.Fog(0x87b9d7, 45, 190);
 
-const camera = new THREE.PerspectiveCamera(58, 900/620, 0.1, 350);
+const camera = new THREE.PerspectiveCamera(58, 480/500, 0.1, 350);
 camera.position.set(0, 8.8, 15.5);
 camera.lookAt(0, 0, -15);
 
 const renderer = new THREE.WebGLRenderer({antialias:true, powerPreference:"high-performance"});
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.7));
-renderer.setSize(900, 620);
+renderer.setSize(480, 500);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -386,7 +394,7 @@ function animate() {
 
 function resize() {
   const width=wrap.clientWidth;
-  const height=Math.round(width*620/900);
+  const height=wrap.clientHeight;
   renderer.setSize(width,height,false);
   camera.aspect=width/height;
   camera.updateProjectionMatrix();
@@ -402,21 +410,22 @@ animate();
 html = html.replace("RACE_SPEED", str(game_speed))
 html = html.replace("DIFFICULTY", str(difficulty_factor))
 
-components.html(html, height=660, scrolling=False)
+components.html(html, height=560, scrolling=False)
 
 st.markdown("""
 <div style="text-align:center;color:#aab6c5;font-size:13px;padding:8px">
-  AI driver is playing automatically. Keep this page open while broadcasting.
+  Portrait mobile layout • Automatic Lamborghini race
 </div>
 """, unsafe_allow_html=True)
 
-with st.expander("YouTube LIVE setup"):
+with st.expander("Mobile se YouTube LIVE kaise karein"):
     st.markdown("""
-    1. Deploy this app on Streamlit Community Cloud.
-    2. Open the public app URL in a browser on your streaming computer.
-    3. In OBS Studio, add a **Window Capture** or **Browser Source** for the game.
-    4. In YouTube Studio, create a live stream and copy its stream key into OBS.
-    5. Start streaming in OBS.
+    1. Is game ko ek public website URL par host karna hoga; phone par sirf link kholne se local Python app nahi chalega.
+    2. Android par game ka link Chrome mein kholo, phone ko portrait rakho aur browser menu se **Add to Home screen** kar lo.
+    3. YouTube app mein **Create (+) → Live → Screencast** chuno, phir Go Live karo. Ya PRISM Live Studio mein Screen mode use karo.
+    4. Stream shuru karne se pehle notifications/OTP band kar do aur Do Not Disturb on kar lo.
 
-    **Note:** Streamlit hosting does not itself broadcast to YouTube or guarantee 24/7 uptime. The browser/game and OBS streaming computer (or a separate always-on streaming server) must remain running. For a stable 24/7 stream, use reliable always-on hosting and monitor reconnects.
+    YouTube mobile live ke liye aam taur par 50 subscribers, verified channel aur pichhle 90 din mein live restriction na hona zaroori hai. Pehli baar live enable hone mein 24 ghante lag sakte hain.
+
+    **Note:** Girl ka portrait still image hai; sirf halka zoom effect hai. Voice browser ki Hindi speech voice par depend karti hai, isliye har phone par same natural female voice nahi milegi.
     """)
